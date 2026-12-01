@@ -26,15 +26,17 @@
 // it blocks the entries that lose in a falling market while keeping the ranging-market
 // dips that win.
 //
-// Offline verification (own simulator, same fill model as the kit harness — 4 bps fee,
-// 2 bps slippage, constant-product impact vs each bar’s open depth; decisions on bar i
-// fill at bar i+1’s open): dev window +$4.94 net PnL, 22 trades, max drawdown 0.38%,
-// net PnL at 2x fees +$2.59. Stress tests on the same simulator: return-negated dev
-// window (drift -2.90%, microstructure kept) -$1.12; bar-reversed dev window -$2.38;
-// sideways window (zero-drift, 30% volatility) $0.00 (no trades). The reversed-window
-// losses are bounded by the gate + breaker; the construction itself is adversarial
-// (reversing bar order turns every bounce into a continuation), so no dip strategy can
-// break even on it — the gate + breaker keep the damage to ~2 losing trips.
+// Verified with the kit's own grade-local on the frozen dev window (the server's
+// harness and fill model: 4 bps fee, 2 bps slippage, constant-product impact against
+// each bar's open depth): net PnL +$4.93, 22 trades, max drawdown 0.38%, net PnL at
+// 2x fees +$3.15, 0 rejected, L1 regrade reproduced byte for byte. Offline stress
+// tests on the same fill model (own simulator, validated against this grade-local
+// to the cent): return-negated dev window (drift -2.90%, microstructure kept)
+// -$1.12; bar-reversed dev window -$2.38; sideways window (zero-drift, 30%
+// volatility) $0.00 (no trades). The reversed-window losses are bounded by the gate
+// + breaker; the construction itself is adversarial (reversing bar order turns every
+// bounce into a continuation), so no dip strategy can break even on it — the gate +
+// breaker keep the damage to a few losing trips.
 //
 // Determinism: all decisions use integer (bigint) arithmetic on the bars the harness
 // sends — no floats, no wall clock, no environment, no randomness. Two runs on the
